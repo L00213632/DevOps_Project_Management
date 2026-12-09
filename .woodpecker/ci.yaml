@@ -1,0 +1,15 @@
+when:
+  - event: push
+  - event: pull_request
+
+steps:
+  - name: testing
+    image:
+    environment:
+      #CODECOV_TOKEN:
+      #  from_secret: codecov_token
+    commands:
+      - pip install -r requirements.txt
+      - #pip install codecov-cli
+      - #python -m pytest -v --cov=app --cov-report=xml
+      - 
