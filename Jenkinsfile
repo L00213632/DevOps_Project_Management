@@ -2,61 +2,66 @@
 pipeline {
     agent any
 
+    tools {
+        nodejs 'NodeJS'
+    }
+
     options {
         timestamps()
-        disableConcurrentBuilds()
-        buildDiscarder(logRotator(numToKeepStr: '10'))
     }
 
     stages {
 
-        stage('Source Checkout') {
+        stage('Checkout') {
             steps {
+                echo 'Checking out frontend source code'
                 checkout scm
-                echo 'Source code checkout successful'
             }
         }
 
-        stage('Repository Information') {
+        stage('Install Dependencies') {
             steps {
-                echo "Repository: ${env.JOB_NAME}"
-                echo "Branch: ${env.BRANCH_NAME}"
-                echo "Build Number: ${env.BUILD_NUMBER}"
-
-                bat 'git status'
-                bat 'git log -1 --oneline'
+                bat 'npm ci'
             }
         }
 
-        stage('Repository Structure Validation') {
+        stage('Build') {
             steps {
-                bat '''
-                    echo Checking repository files
-                    dir /b
-                '''
+                bat 'npm run build'
             }
         }
 
-        stage('CI Environment Readiness') {
+        stage('Test') {
             steps {
-                echo 'Jenkins agent is available'
-                echo 'Source checkout is successful'
-                echo 'Application technology is pending developer confirmation'
+                bat 'npm test -- --watchAll=false'
+            }
+        }
+
+        stage('Security Audit') {
+            steps {
+                bat 'npm audit --audit-level=high'
+            }
+        }
+
+        stage('Archive Build') {
+            steps {
+                archiveArtifacts artifacts: 'dist/**/*',
+                                 allowEmptyArchive: false
             }
         }
     }
 
     post {
         success {
-            echo 'Initial CI integration completed successfully'
+            echo 'Frontend CI pipeline completed successfully'
         }
 
         failure {
-            echo 'Initial CI integration failed'
+            echo 'Frontend CI pipeline failed. Check the console output.'
         }
 
         always {
-            echo 'Build execution completed'
+            echo 'Pipeline execution completed'
         }
     }
 }
