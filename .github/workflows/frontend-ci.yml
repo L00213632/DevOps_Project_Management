@@ -1,0 +1,56 @@
+﻿name: Theme Park Booking - Frontend CI
+
+on:
+  push:
+    branches:
+      - feature/frontend-booking
+
+  pull_request:
+    branches:
+      - feature/frontend-booking
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-validation:
+    name: Validate Laravel Frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql, bcmath, zip, xml
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-interaction
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend security audit
+        run: npm audit --audit-level=high
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Upload frontend build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: themepark-frontend-build
+          path: public/build/
