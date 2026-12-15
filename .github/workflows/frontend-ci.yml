@@ -1,4 +1,5 @@
-﻿name: Theme Park Booking - Frontend CI
+
+name: Theme Park Booking - Frontend CI
 
 on:
   push:
@@ -18,9 +19,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      # 2. Configure PHP
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -28,27 +31,44 @@ jobs:
           extensions: mbstring, pdo_mysql, bcmath, zip, xml
           coverage: none
 
+      # 3. Configure Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: npm
 
+      # 4. Validate Composer
       - name: Validate Composer configuration
         run: composer validate --no-check-publish
 
+      # 5. Install PHP dependencies
       - name: Install PHP dependencies
         run: composer install --prefer-dist --no-interaction
 
+      # 6. Install frontend dependencies
       - name: Install frontend dependencies
         run: npm ci
 
-      - name: Run frontend security audit
+      # 7. Existing npm security audit
+      - name: Run npm security audit
         run: npm audit --audit-level=high
 
+      # 8. Install Snyk CLI
+      - name: Set up Snyk
+        uses: snyk/actions/setup@master
+
+      # 9. Scan Composer and npm dependencies
+      - name: Run Snyk dependency security scan
+        run: snyk test --all-projects --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      # 10. Build frontend assets
       - name: Build frontend assets
         run: npm run build
 
+      # 11. Upload frontend artifacts
       - name: Upload frontend build artifacts
         uses: actions/upload-artifact@v4
         with:
