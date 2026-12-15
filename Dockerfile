@@ -12,7 +12,7 @@ RUN npm run build
 
 
 # Stage 2: Build Laravel application
-FROM php:8.2-apache
+FROM php:8.6.1RC1-apache
 
 RUN apt-get update && apt-get install -y \
     unzip git libzip-dev libonig-dev libxml2-dev \
