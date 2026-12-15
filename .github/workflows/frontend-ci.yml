@@ -1,5 +1,5 @@
 
-name: Theme Park Booking - Frontend CI
+name: Theme Park Booking - Frontend CI 
 
 on:
   push:
